@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import WelcomeSection from "@/components/landing/welcome/WelcomeSection";
 import TechSection from "@/components/landing/sections/TechSection";
 import ProjectsSection from "@/components/landing/sections/ProjectsSection";
@@ -21,25 +21,39 @@ const BLOCKS = [
 export default function Home() {
     const [activeBlock, setActiveBlock] = useState("hero");
     const isScrollingRef = useRef(false);
+    const scrollCooldownRef = useRef<number | null>(null);
 
-    // Navegar a un bloque específico con desplazamiento suave
-    const navigateToBlock = (id: string) => {
+    // Navegar a un bloque específico con desplazamiento suave (o instantáneo si reduced-motion)
+    const navigateToBlock = useCallback((id: string) => {
         const el = document.getElementById(id);
+        if (!el && id !== "hero") return;
+
+        const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth";
+        const cooldownMs = behavior === "instant" ? 80 : 700;
+
+        isScrollingRef.current = true;
         if (el) {
-            isScrollingRef.current = true;
             el.scrollIntoView({
-                behavior: "smooth",
+                behavior,
                 block: "start",
             });
-            setActiveBlock(id);
-            window.dispatchEvent(new CustomEvent("rimcode:block-change", { detail: { id } }));
-
-            // Cooldown para evitar saltos dobles mientras dura la animación
-            setTimeout(() => {
-                isScrollingRef.current = false;
-            }, 700);
+        } else {
+            window.scrollTo({ top: 0, behavior });
         }
-    };
+        setActiveBlock(id);
+        window.dispatchEvent(new CustomEvent("rimcode:block-change", { detail: { id } }));
+
+        // Cooldown para evitar saltos dobles mientras dura la animación
+        if (scrollCooldownRef.current !== null) {
+            window.clearTimeout(scrollCooldownRef.current);
+        }
+        scrollCooldownRef.current = window.setTimeout(() => {
+            isScrollingRef.current = false;
+            scrollCooldownRef.current = null;
+        }, cooldownMs);
+    }, []);
 
     // 1. Detección automática del bloque activo mediante Intersection Observer
     useEffect(() => {
@@ -79,8 +93,12 @@ export default function Home() {
         return () => {
             observer.disconnect();
             window.removeEventListener("rimcode:navigate-block", handleExternalNavigate);
+            if (scrollCooldownRef.current !== null) {
+                window.clearTimeout(scrollCooldownRef.current);
+                scrollCooldownRef.current = null;
+            }
         };
-    }, []);
+    }, [navigateToBlock]);
 
     // 2. Control de rueda del ratón inteligente:
     // Solo intercepta en monitores de escritorio con altura holgada (>=1024px ancho y >=750px alto).
@@ -137,7 +155,7 @@ export default function Home() {
 
         window.addEventListener("wheel", handleWheel, { passive: false });
         return () => window.removeEventListener("wheel", handleWheel);
-    }, [activeBlock]);
+    }, [activeBlock, navigateToBlock]);
 
     // 3. Control de teclado accesible (solo cuando no se esté escribiendo en campos de formulario)
     useEffect(() => {
@@ -175,7 +193,7 @@ export default function Home() {
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [activeBlock]);
+    }, [activeBlock, navigateToBlock]);
 
     return (
         <div data-rimcode-landing className="relative w-full overflow-x-hidden bg-[var(--background)] text-[var(--foreground)] transition-colors duration-300">
@@ -191,7 +209,7 @@ export default function Home() {
                 {/* BLOQUE 1: INICIO / HERO CON RIMBOT */}
                 <section
                     id="hero"
-                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-[68px] sm:pt-[76px] lg:pt-[82px]"
+                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-[72px] sm:pt-[80px] lg:pt-[86px]"
                 >
                     <WelcomeSection />
                 </section>
@@ -199,7 +217,7 @@ export default function Home() {
                 {/* BLOQUE 2: STACK TECNOLÓGICO */}
                 <section
                     id="tecnologias"
-                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-[68px] sm:pt-[76px] lg:pt-[82px] border-t border-[var(--header-border)]"
+                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-8 md:pt-0 border-t border-[var(--header-border)]"
                 >
                     <TechSection />
                 </section>
@@ -207,7 +225,7 @@ export default function Home() {
                 {/* BLOQUE 3: PROYECTOS & CASOS DE ÉXITO */}
                 <section
                     id="proyectos"
-                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-[68px] sm:pt-[76px] lg:pt-[82px] border-t border-[var(--header-border)]"
+                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-8 md:pt-0 border-t border-[var(--header-border)]"
                 >
                     <ProjectsSection />
                 </section>
@@ -215,7 +233,7 @@ export default function Home() {
                 {/* BLOQUE 4: SIMULADOR DE PRESUPUESTO */}
                 <section
                     id="simulador"
-                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-[68px] sm:pt-[76px] lg:pt-[82px] border-t border-[var(--header-border)]"
+                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-8 md:pt-0 border-t border-[var(--header-border)]"
                 >
                     <SimulatorSection />
                 </section>
@@ -223,7 +241,7 @@ export default function Home() {
                 {/* BLOQUE 5: METODOLOGÍA CLEAN CODE */}
                 <section
                     id="metodologia"
-                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-[68px] sm:pt-[76px] lg:pt-[82px] border-t border-[var(--header-border)]"
+                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-center pt-8 md:pt-0 border-t border-[var(--header-border)]"
                 >
                     <MethodologySection />
                 </section>
@@ -231,7 +249,7 @@ export default function Home() {
                 {/* BLOQUE 6: CONTACTO & PIE DE PÁGINA */}
                 <section
                     id="contactanos"
-                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-between pt-[68px] sm:pt-[76px] lg:pt-[82px] border-t border-[var(--header-border)]"
+                    className="block-section w-full min-h-[100dvh] relative flex flex-col justify-between pt-8 md:pt-0 border-t border-[var(--header-border)]"
                 >
                     <ContactSection />
                 </section>

@@ -20,17 +20,19 @@ export default function PrivacidadPage() {
     ]);
 
     return (
-        <div className="relative min-h-screen py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div className="relative min-h-screen pt-[92px] sm:pt-[104px] lg:pt-[112px] pb-24 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
             <StructuredData data={breadcrumbs} />
 
             <div className="mb-8">
-                <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--accent)] hover:underline mb-4"
-                >
-                    ← Volver al inicio
-                </Link>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--header-border)] bg-[var(--header-bg)]/80 backdrop-blur-md mb-3 block w-fit">
+                <div className="mb-4">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--accent)] hover:underline"
+                    >
+                        ← Volver al inicio
+                    </Link>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--header-border)] bg-[var(--header-bg)]/80 backdrop-blur-md mb-3 w-fit">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                     <span className="text-[10px] font-mono font-semibold tracking-wider uppercase text-[var(--accent)]">
                         LEGAL & TRANSPARENCIA
@@ -83,7 +85,7 @@ export default function PrivacidadPage() {
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                         <div className="p-4 rounded-xl border border-[var(--header-border)] bg-black/5 dark:bg-white/5 space-y-1.5">
-                            <h3 className="font-bold text-[var(--header-text)] text-xs uppercase font-mono text-[var(--accent)]">
+                            <h3 className="font-bold text-xs uppercase font-mono text-[var(--accent)]">
                                 Formulario de Contacto y Cotización
                             </h3>
                             <p className="text-xs">
@@ -94,7 +96,7 @@ export default function PrivacidadPage() {
                             </p>
                         </div>
                         <div className="p-4 rounded-xl border border-[var(--header-border)] bg-black/5 dark:bg-white/5 space-y-1.5">
-                            <h3 className="font-bold text-[var(--header-text)] text-xs uppercase font-mono text-[var(--accent)]">
+                            <h3 className="font-bold text-xs uppercase font-mono text-[var(--accent)]">
                                 Asistente Virtual RIMY (Chat)
                             </h3>
                             <p className="text-xs">

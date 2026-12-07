@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { CURRENCIES, setAppCurrency, useCurrency, type Currency } from "@/lib/currency";
 
@@ -66,6 +66,7 @@ export default function HeadLanding() {
     const router = useRouter();
     const [activeSection, setActiveSection] = useState("hero");
     const [menuOpen, setMenuOpen] = useState(false);
+    const pendingNavRef = useRef<string | null>(null);
 
     // Estados reactivos sincronizados
     const isDark = useSyncExternalStore<boolean>(subscribeTheme, getThemeSnapshot, () => true);
@@ -83,25 +84,20 @@ export default function HeadLanding() {
 
     // 3. Navegación coordinada con la landing o redirección a /
     const navigateTo = (id: string) => {
-        setMenuOpen(false);
-
         if (pathname !== "/") {
+            setMenuOpen(false);
             router.push(`/#${id}`);
             return;
         }
 
-        const target = document.getElementById(id);
-        if (target) {
-            target.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-            });
-        } else if (id === "hero") {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+        setActiveSection(id);
+        if (menuOpen) {
+            pendingNavRef.current = id;
+            setMenuOpen(false);
+            return;
         }
 
-        setActiveSection(id);
-        // Notificar a observadores si hay componentes escuchando
+        // Unifica el desplazamiento en page.tsx para evitar carreras de doble scrollIntoView
         window.dispatchEvent(new CustomEvent("rimcode:navigate-block", { detail: { id } }));
     };
 
@@ -191,16 +187,27 @@ export default function HeadLanding() {
             }
         };
 
+        let frameId = 0;
         if (menuOpen) {
             window.addEventListener("keydown", onKeyDown);
             document.body.style.overflow = "hidden";
         } else {
             document.body.style.overflow = "";
+            const pendingId = pendingNavRef.current;
+            if (pendingId) {
+                pendingNavRef.current = null;
+                frameId = window.requestAnimationFrame(() => {
+                    window.dispatchEvent(
+                        new CustomEvent("rimcode:navigate-block", { detail: { id: pendingId } })
+                    );
+                });
+            }
         }
 
         window.addEventListener("resize", onResize);
 
         return () => {
+            if (frameId) window.cancelAnimationFrame(frameId);
             window.removeEventListener("keydown", onKeyDown);
             window.removeEventListener("resize", onResize);
             document.body.style.overflow = "";

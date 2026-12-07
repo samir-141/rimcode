@@ -474,23 +474,10 @@
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 639px) {
-    /* En móvil el Hero coloca a RIMY abajo a la derecha y el globo a su
-       izquierda, por debajo de los CTAs. Así no se tapa la acción principal. */
+    /* En móvil y tablet RIMY aparece centrada bajo los CTAs; el globo se
+       mantiene centrado encima de RIMY con ancho acotado al viewport. */
     .bubbleHero {
-        left: auto;
-        right: calc(100% + 8px);
-        bottom: 28%;
-        width: min(228px, calc(100vw - 164px));
-        transform: scale(var(--rimy-inv));
-        transform-origin: bottom right;
-    }
-
-    .bubbleHero .tailBottom {
-        display: none;
-    }
-
-    .bubbleHero .tailRight {
-        display: block;
+        width: min(296px, calc(100vw - 24px));
     }
 
     .bubbleDocked {
@@ -521,27 +508,6 @@
         width: 34px;
         height: 34px;
         border-radius: 13px;
-    }
-}
-
-/* Tablet: una sola columna, RIMY alineada a la derecha. El globo cabe a su
-   izquierda sin invadir los CTAs ni el borde de la pantalla. */
-@media (min-width: 640px) and (max-width: 1023px) {
-    .bubbleHero {
-        left: auto;
-        right: calc(100% + 14px);
-        bottom: 32%;
-        width: min(300px, calc(100vw - 218px));
-        transform: scale(var(--rimy-inv));
-        transform-origin: bottom right;
-    }
-
-    .bubbleHero .tailBottom {
-        display: none;
-    }
-
-    .bubbleHero .tailRight {
-        display: block;
     }
 }
 

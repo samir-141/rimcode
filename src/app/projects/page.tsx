@@ -18,7 +18,7 @@ export default function ProjectsPage() {
     const siteUrl = getSiteUrl();
 
     return (
-        <div className="w-full bg-[var(--background)] pb-20 text-[var(--foreground)]">
+        <div className="w-full bg-[var(--background)] pb-24 sm:pb-36 text-[var(--foreground)]">
             <StructuredData
                 data={buildWebPageJsonLd({
                     name: "Portafolio de Proyectos | RimCode",

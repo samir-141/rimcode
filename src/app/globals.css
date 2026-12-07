@@ -131,7 +131,13 @@ body {
 
 @media (max-width: 639px) {
   body {
-    padding-bottom: 84px;
+    padding-bottom: 100px;
+  }
+}
+
+@media (min-width: 640px) {
+  .contact-footer-bar {
+    padding-inline-end: clamp(1rem, calc(840px - 50vw), 11.5rem);
   }
 }
 
@@ -144,11 +150,11 @@ body {
 
 /* Clases de apoyo para bloques responsivos */
 .block-section {
-  @apply w-full relative flex flex-col justify-center overflow-x-clip py-12 md:py-0 md:min-h-[100dvh];
+  @apply w-full relative flex flex-col justify-center overflow-x-clip pb-12 md:pb-0 md:min-h-[100dvh];
 }
 
 .block-section:not(#hero) {
-  scroll-margin-top: 68px;
+  scroll-margin-top: 74px;
 }
 
 #tecnologias.block-section,
@@ -164,13 +170,13 @@ body {
 
 @media (min-width: 640px) {
   .block-section:not(#hero) {
-    scroll-margin-top: 76px;
+    scroll-margin-top: 82px;
   }
 }
 
 @media (min-width: 1024px) {
   .block-section:not(#hero) {
-    scroll-margin-top: 82px;
+    scroll-margin-top: 88px;
   }
 }
 
@@ -184,7 +190,7 @@ body {
   --carousel-gap: 0.75rem;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 88%);
+  grid-auto-columns: clamp(244px, 88%, 22rem);
   grid-template-rows: 1fr;
   gap: var(--carousel-gap);
   overflow-x: auto;

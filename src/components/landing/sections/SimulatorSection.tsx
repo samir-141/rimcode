@@ -117,7 +117,7 @@ export default function SimulatorSection() {
                             <label key={service.id} className="flex h-full cursor-pointer items-start gap-2 rounded-xl border border-[var(--header-border)] bg-[var(--header-bg)] p-3.5 has-checked:border-[var(--accent)]">
                                 <input type="radio" name="solution" checked={selection.service === service.id}
                                     onChange={() => setSelection((current) => ({ ...current, service: service.id }))}
-                                    className="mt-1 accent-[var(--accent)]" />
+                                    className="mt-1 shrink-0 accent-[var(--accent)]" />
                                 <span className="min-w-0">
                                     <span className="block text-sm font-semibold">{service.name}</span>
                                     <span className="mt-1 block text-xs leading-relaxed text-[var(--header-muted)]">{service.description}</span>
@@ -212,18 +212,18 @@ export default function SimulatorSection() {
                     <div aria-live="polite">
                         <h3 className="text-base font-semibold">Desglose en {currency}</h3>
                         <dl className="mt-3 space-y-2 text-sm">
-                            <div className="flex justify-between gap-2">
+                            <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
                                 <dt>Desarrollo · pago único</dt>
                                 <dd className="text-right font-semibold text-[var(--accent)]">{estimate.totalPEN === null ? "Desarrollo sujeto a evaluación" : format(estimate.totalPEN)}</dd>
                             </div>
                             {estimate.development.length > 1 && estimate.development.map(({ id, name, pricePEN }) => (
                                 <div key={id} className="flex justify-between gap-2 text-[var(--header-muted)]">
-                                    <dt>{name}</dt><dd>{pricePEN === null ? "Por cotizar" : format(pricePEN)}</dd>
+                                    <dt className="min-w-0">{name}</dt><dd className="shrink-0 text-right">{pricePEN === null ? "Por cotizar" : format(pricePEN)}</dd>
                                 </div>
                             ))}
                             {estimate.adjustmentPEN !== null && estimate.adjustmentPEN !== 0 && (
                                 <div className="flex justify-between gap-2 text-[var(--header-muted)]">
-                                    <dt>Ajuste de entrega</dt><dd>{format(estimate.adjustmentPEN)}</dd>
+                                    <dt className="min-w-0">Ajuste de entrega</dt><dd className="shrink-0 text-right">{format(estimate.adjustmentPEN)}</dd>
                                 </div>
                             )}
                         </dl>

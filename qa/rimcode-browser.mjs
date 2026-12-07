@@ -28,6 +28,25 @@ async function expectRimyInChat(page) {
     });
 }
 
+async function expectPortfolioCards(page, width, height) {
+    const portfolioStats = await page.evaluate(() => {
+        const rail = document.getElementById("portfolio-cards");
+        return {
+            docWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+            clientWidth: rail?.clientWidth ?? 0,
+            scrollWidth: rail?.scrollWidth ?? 0,
+            cardWidths: rail ? [...rail.children].map((card) => card.getBoundingClientRect().width) : [],
+        };
+    });
+    assert.equal(portfolioStats.docWidth, portfolioStats.innerWidth, `/projects overflow at ${width}x${height}`);
+    assert(portfolioStats.scrollWidth > portfolioStats.clientWidth, `portfolio-cards should scroll horizontally at ${width}x${height}`);
+    assert(portfolioStats.cardWidths.length > 0, `portfolio-cards should render cards at ${width}x${height}`);
+    for (const cardWidth of portfolioStats.cardWidths) {
+        assert(cardWidth >= 240, `portfolio-cards card width ${cardWidth}px < 240px at ${width}x${height}`);
+    }
+}
+
 try {
     browser = channel === "firefox" ? await firefox.launch() : await chromium.launch({ channel });
     if (screenshots) await mkdir(screenshots, { recursive: true });
@@ -87,6 +106,78 @@ try {
         assert.equal(await page.locator("[data-rimy-mode]").count(), 1);
         if (width === 390) assert.equal(await page.locator("#contact-service").inputValue(), "Landing Esencial");
 
+        await page.locator('[data-rimy-mode="hero"] [role="status"]').waitFor({ state: "visible", timeout: 3000 });
+        const heroCheck = await page.evaluate(() => {
+            const headerBottom = document.querySelector(".rim-header").getBoundingClientRect().bottom;
+            const tagline = document.querySelector("#hero p");
+            const h1 = document.querySelector("#hero h1");
+            const bubble = document.querySelector('[data-rimy-mode="hero"] [role="status"]');
+            const bubbleBox = bubble && getComputedStyle(bubble).visibility !== "hidden"
+                ? bubble.getBoundingClientRect()
+                : null;
+            const ctaOverlaps = [];
+            if (bubbleBox) {
+                for (const btn of document.querySelectorAll("#hero button")) {
+                    const box = btn.getBoundingClientRect();
+                    if (box.width === 0 || box.height === 0) continue;
+                    const overlaps = !(
+                        bubbleBox.right <= box.left ||
+                        bubbleBox.left >= box.right ||
+                        bubbleBox.bottom <= box.top ||
+                        bubbleBox.top >= box.bottom
+                    );
+                    if (overlaps) {
+                        ctaOverlaps.push({
+                            text: btn.textContent?.trim(),
+                            ctaBottom: box.bottom,
+                            bubbleTop: bubbleBox.top,
+                        });
+                    }
+                }
+            }
+            return {
+                headerBottom,
+                taglineTop: tagline?.getBoundingClientRect().top ?? -1,
+                h1Top: h1?.getBoundingClientRect().top ?? -1,
+                ctaOverlaps,
+            };
+        });
+        assert(heroCheck.taglineTop >= heroCheck.headerBottom, `#hero tagline (${heroCheck.taglineTop}px) < header (${heroCheck.headerBottom}px) at ${width}x${height}`);
+        assert(heroCheck.h1Top >= heroCheck.headerBottom, `#hero h1 (${heroCheck.h1Top}px) < header (${heroCheck.headerBottom}px) at ${width}x${height}`);
+        assert.deepEqual(heroCheck.ctaOverlaps, [], `bubbleHero overlaps #hero CTA at ${width}x${height}`);
+
+        if ([320, 390, 1280].includes(width)) {
+            for (const id of ["technology-cards", "project-cards", "solution-cards"]) {
+                const rail = page.locator(`#${id}`);
+                await rail.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+                const geometry = await rail.evaluate((element) => ({
+                    clientWidth: element.clientWidth,
+                    scrollWidth: element.scrollWidth,
+                    cardWidths: [...element.children].map((card) => card.getBoundingClientRect().width),
+                }));
+                assert(geometry.scrollWidth > geometry.clientWidth, `${id} should scroll horizontally at ${width}x${height}`);
+                for (const cardWidth of geometry.cardWidths) {
+                    assert(cardWidth >= 240, `${id} card width ${cardWidth}px < 240px at ${width}x${height}`);
+                }
+                const region = rail.locator("..");
+                const indicator = region.locator('[aria-live="polite"]');
+                const before = await indicator.textContent();
+                await region.locator('button[aria-label^="Siguiente en "]').click();
+                await page.waitForFunction((selector) => document.getElementById(selector).scrollLeft > 100, id);
+                await page.waitForFunction(([selector, initial]) => {
+                    const live = document.getElementById(selector)?.parentElement?.querySelector('[aria-live="polite"]');
+                    return live && live.textContent !== initial;
+                }, [id, before]);
+                await region.locator('button[aria-label^="Anterior en "]').click();
+                await page.waitForFunction((selector) => document.getElementById(selector).scrollLeft < 8, id);
+                await page.waitForFunction(([selector, initial]) => {
+                    const live = document.getElementById(selector)?.parentElement?.querySelector('[aria-live="polite"]');
+                    return live && live.textContent === initial;
+                }, [id, before]);
+                assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+            }
+        }
+
         if (width === 1280) {
             for (const id of ["project-cards", "technology-cards"]) {
                 const rail = page.locator(`#${id}`);
@@ -115,11 +206,22 @@ try {
         if (width < 1024) {
             const menu = page.getByRole("button", { name: "Abrir menú", exact: true });
             await menu.click();
-            await page.locator("#mobile-navigation").getByRole("button", { name: "Simulador", exact: true }).click();
-            await menu.waitFor();
+            const mobileNav = page.locator("#mobile-navigation");
+            await mobileNav.waitFor({ state: "visible" });
+            await mobileNav.getByRole("button", { name: "Simulador", exact: true }).click();
+            await mobileNav.waitFor({ state: "hidden" });
+            await page.locator('button[aria-controls="mobile-navigation"][aria-expanded="false"]').waitFor();
+            await page.waitForFunction(() => {
+                const h2 = document.querySelector("#simulador h2");
+                const header = document.querySelector(".rim-header");
+                if (!h2 || !header) return false;
+                const h2Top = h2.getBoundingClientRect().top;
+                return h2Top >= header.getBoundingClientRect().bottom && h2Top < window.innerHeight;
+            });
+        } else {
+            await page.locator("#simulador").evaluate((element) => element.scrollIntoView({ behavior: "instant" }));
         }
 
-        await page.locator("#simulador").evaluate((element) => element.scrollIntoView({ behavior: "instant" }));
         assert.equal(await page.locator("#simulador h2").evaluate((element) =>
             element.getBoundingClientRect().top >= document.querySelector(".rim-header").getBoundingClientRect().bottom
         ), true);
@@ -313,10 +415,20 @@ try {
         await context.close();
     }
 
+    for (const [width, height] of [[320, 568], [390, 640]]) {
+        const mobileProjects = await browser.newPage({ viewport: { width, height }, colorScheme: "dark", reducedMotion: "reduce" });
+        mobileProjects.setDefaultTimeout(9000);
+        await mobileProjects.goto(site.url + "/projects");
+        await mobileProjects.getByRole("button", { name: "Rechazar opcionales", exact: true }).first().click();
+        await expectPortfolioCards(mobileProjects, width, height);
+        await mobileProjects.close();
+    }
+
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" });
     page.setDefaultTimeout(9000);
     await page.goto(site.url + "/projects");
     await page.getByRole("button", { name: "Rechazar opcionales", exact: true }).first().click();
+    await expectPortfolioCards(page, 1280, 900);
     await page.getByRole("button", { name: "Abrir chat de Rimy" }).click();
     const input = page.getByRole("textbox", { name: "Escribe tu pregunta sobre RimCode" });
     await input.fill("¿Qué servicios ofrecen?");

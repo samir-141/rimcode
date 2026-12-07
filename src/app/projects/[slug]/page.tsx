@@ -97,7 +97,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     ]);
 
     return (
-        <div className="w-full bg-[var(--background)] pb-20 text-[var(--foreground)]">
+        <div className="w-full bg-[var(--background)] pb-24 sm:pb-36 text-[var(--foreground)]">
             <StructuredData data={jsonLd} />
             <StructuredData data={breadcrumbJsonLd} />
 
@@ -450,7 +450,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
                 {related.length > 0 && (
                     <section className="mt-12 border-t border-[var(--header-border)] pt-8">
-                        <div className="mb-4 flex items-end justify-between gap-3">
+                        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                             <SectionTitle
                                 eyebrow="06 / PORTAFOLIO"
                                 title="Proyectos relacionados"

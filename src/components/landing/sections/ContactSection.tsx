@@ -310,7 +310,7 @@ export default function ContactSection() {
                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500 font-bold text-base">
                                             💬
                                         </div>
-                                        <div>
+                                        <div className="min-w-0 flex-1">
                                             <div className="text-xs sm:text-sm font-bold text-[var(--header-text)] group-hover:text-[var(--accent)] transition-colors">
                                                 WhatsApp Comercial
                                             </div>
@@ -324,7 +324,7 @@ export default function ContactSection() {
                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 font-bold text-base">
                                             💬
                                         </div>
-                                        <div>
+                                        <div className="min-w-0 flex-1">
                                             <div className="text-xs font-semibold text-[var(--header-text)]">
                                                 WhatsApp Comercial
                                             </div>
@@ -655,7 +655,7 @@ export default function ContactSection() {
             </div>
 
             {/* PIE DE PÁGINA INTEGRADO */}
-            <div className="py-6 px-4 mt-8 sm:mt-6 border-t border-[var(--header-border)] flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] sm:text-[11px] text-[var(--header-muted)] font-mono text-center md:text-left">
+            <div className="contact-footer-bar py-6 px-4 mt-8 sm:mt-6 border-t border-[var(--header-border)] flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] sm:text-[11px] text-[var(--header-muted)] font-mono text-center md:text-left">
                 <div>
                     © 2026 <strong>{company.name}</strong> • Fundador:{" "}
                     <strong className="text-[var(--header-text)]">
@@ -724,8 +724,11 @@ export default function ContactSection() {
                     <button
                         type="button"
                         onClick={() => {
+                            const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                                ? "instant"
+                                : "smooth";
                             document.getElementById("hero")?.scrollIntoView({
-                                behavior: "smooth",
+                                behavior,
                                 block: "start",
                             });
                         }}

@@ -22,8 +22,11 @@ export default function WelcomeSection() {
     };
 
     const scrollTo = (id: string) => {
+        const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth";
         document.getElementById(id)?.scrollIntoView({
-            behavior: "smooth",
+            behavior,
             block: "start",
         });
     };

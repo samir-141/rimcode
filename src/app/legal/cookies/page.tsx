@@ -23,17 +23,19 @@ export default function CookiesPage() {
     ]);
 
     return (
-        <div className="relative min-h-screen py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div className="relative min-h-screen pt-[92px] sm:pt-[104px] lg:pt-[112px] pb-24 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
             <StructuredData data={breadcrumbs} />
 
             <div className="mb-8">
-                <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--accent)] hover:underline mb-4"
-                >
-                    ← Volver al inicio
-                </Link>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--header-border)] bg-[var(--header-bg)]/80 backdrop-blur-md mb-3 block w-fit">
+                <div className="mb-4">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--accent)] hover:underline"
+                    >
+                        ← Volver al inicio
+                    </Link>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--header-border)] bg-[var(--header-bg)]/80 backdrop-blur-md mb-3 w-fit">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                     <span className="text-[10px] font-mono font-semibold tracking-wider uppercase text-[var(--accent)]">
                         TRANSPARENCIA & CONSENTIMIENTO

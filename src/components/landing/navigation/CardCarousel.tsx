@@ -78,7 +78,7 @@ export default function CardCarousel({ label, id, children }: { label: string; i
 
     if (!cards.length) return null;
 
-    const controlStyle = "grid size-10 place-items-center rounded-lg border border-[var(--header-border)] text-lg text-[var(--header-text)] hover:border-[var(--accent)] disabled:opacity-30";
+    const controlStyle = "grid size-11 sm:size-10 place-items-center rounded-lg border border-[var(--header-border)] text-lg text-[var(--header-text)] hover:border-[var(--accent)] cursor-pointer disabled:cursor-default disabled:opacity-30";
 
     return (
         <div role="region" aria-label={label} className="min-w-0">

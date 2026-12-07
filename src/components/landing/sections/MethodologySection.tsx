@@ -98,8 +98,11 @@ export default function MethodologySection() {
                 <button
                     type="button"
                     onClick={() => {
+                        const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                            ? "instant"
+                            : "smooth";
                         document.getElementById("contactanos")?.scrollIntoView({
-                            behavior: "smooth",
+                            behavior,
                             block: "start",
                         });
                     }}
